@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AYAN ATIF — PORTFOLIO 2025</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- CDNs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #000000;
+            --primary-text: #FFFFFF;
+            --accent-neon: #39FF14;
+            --secondary-text: #888888;
+            --card-bg: #080808;
+            --card-border: #111;
+            --font-display: 'Bebas Neue', sans-serif;
+            --font-body: 'Montserrat', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Hide default cursor */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Grain Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.05;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 30px 5vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(0px);
+            transition: all 0.4s ease;
+        }
+
+        nav.scrolled {
+            padding: 20px 5vw;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            color: var(--accent-neon);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-profile {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-neon);
+            object-fit: cover;
+            display: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--primary-text);
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-neon);
+        }
+
+        /* Hero Section */
+        #hero {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .hero-top-left {
+            position: absolute;
+            top: 40px;
+            left: 5vw;
+            font-size: 11px;
+            color: #555;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .hero-center {
+            text-align: center;
+        }
+
+        .hero-center h1 {
+            font-family: var(--font-display);
+            font-size: 14vw;
+            line-height: 0.85;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .hero-center .name-ayan { color: white; }
+        .hero-center .name-atif { color: var(--accent-neon); }
+
+        .hero-bio {
+            max-width: 500px;
+            margin-top: 30px;
+            color: var(--secondary-text);
+            font-size: 18px;
+            font-weight: 300;
+        }
+
+        .hero-bottom {
+            position: absolute;
+            bottom: 40px;
+            width: 90vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: #888;
+        }
+
+        .scroll-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        .scroll-indicator span {
+            animation: bounce 2s infinite;
+        }
+
+        /* Generic Section Styling */
+        section {
+            padding: 15vh 5vw;
+            position: relative;
+            background: var(--bg-color);
+            z-index: 2;
+        }
+
+        .section-num {
+            font-size: 14px;
+            color: var(--accent-neon);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 6vw;
+            text-transform: uppercase;
+            margin-bottom: 60px;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        /* About Section */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 10vw;
+            align-items: start;
+        }
+
+        .about-photo-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .profile-photo {
+            width: 100%;
+            height: auto;
+            border-left: 3px solid var(--accent-neon);
+            filter: contrast(1.1) brightness(0.95);
+            transition: all 0.4s ease;
+        }
+
+        .profile-photo:hover {
+            filter: contrast(1.15) brightness(1.05);
+            transform: scale(1.03);
+        }
+
+        .about-bio {
+            font-size: 24px;
+            font-weight: 300;
+            color: var(--primary-text);
+            margin-bottom: 50px;
+        }
+
+        .skill-bar {
+            margin-bottom: 25px;
+        }
+
+        .skill-name {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .skill-track {
+            width: 100%;
+            height: 2px;
+            background: #111;
+            position: relative;
+        }
+
+        .skill-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: var(--accent-neon);
+            width: 0%;
+        }
+
+        /* Project Grid Upgrade */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .project-card:hover {
+            border-color: transparent;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(57,255,20,0.15);
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 2px;
+            height: 0%;
+            background: var(--accent-neon);
+            transition: height 0.4s ease;
+            z-index: 3;
+        }
+
+        .project-card:hover::before {
+            height: 100%;
+        }
+
+        .project-img-placeholder {
+            aspect-ratio: 16/9;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .glare {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,0.06) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 4;
+            display: none;
+        }
+
+        .project-card:hover .glare {
+            display: block;
+        }
+
+        .project-info {
+            padding: 30px;
+        }
+
+        .project-name {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .project-desc {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            height: 42px;
+            overflow: hidden;
+        }
+
+        .project-link {
+            font-size: 11px;
+            letter-spacing: 3px;
+            padding: 10px 24px;
+            border: 1px solid #222;
+            color: #888;
+            text-decoration: none;
+            text-transform: uppercase;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .project-link:hover {
+            border-color: var(--accent-neon);
+            color: var(--accent-neon);
+            background: transparent;
+        }
+
+        /* Horizontal Gallery */
+        .horizontal-gallery {
+            display: flex;
+            overflow-x: auto;
+            gap: 30px;
+            padding-bottom: 30px;
+            scrollbar-width: none;
+            scroll-snap-type: x mandatory;
+        }
+
+        .horizontal-gallery::-webkit-scrollbar { display: none; }
+
+        .poster-card {
+            flex: 0 0 320px;
+            scroll-snap-align: start;
+        }
+
+        .poster-img {
+            width: 320px;
+            height: 420px;
+            background: #0d0d0d;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .poster-title {
+            font-family: var(--font-display);
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+
+        .poster-brand {
+            font-size: 12px;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        /* Special Sections */
+        .featured-card {
+            background: #0d0d0d;
+            padding: 60px;
+            border: 1px solid var(--card-border);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .tags {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tag {
+            font-size: 10px;
+            letter-spacing: 1px;
+            padding: 5px 12px;
+            background: #1a1a1a;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .cipher-orb {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(57, 255, 20, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 4s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+            50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+        }
+
+        /* Glitch Typewriter */
+        .glitch-char {
+            display: inline-block;
+            transition: color 0.15s ease;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .typewriter-active::after {
+            content: '|';
+            color: var(--accent-neon);
+            animation: blink-cursor 0.7s step-end infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink-cursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ── CONTACT SECTION ── */
+        .contact-section {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 80px;
+            padding: 15vh 5vw;
+            background: var(--bg-color);
+            z-index: 2;
+        }
+
+        .contact-left { flex: 1; max-width: 520px; }
+        .contact-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 560px;
+        }
+
+        .contact-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: var(--accent-neon);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .contact-label::before {
+            content: '';
+            width: 30px;
+            height: 1px;
+            background: var(--accent-neon);
+            box-shadow: 0 0 20px var(--accent-neon);
+        }
+
+        .contact-big-title {
+            font-family: var(--font-display);
+            font-size: clamp(64px, 9vw, 120px);
+            line-height: 0.92;
+            letter-spacing: -1px;
+        }
+        .contact-big-title .c-accent {
+            color: var(--accent-neon);
+            text-shadow: 0 0 20px var(--accent-neon), 0 0 60px rgba(57,255,20,0.4);
+        }
+
+        .contact-sub {
+            margin-top: 28px;
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.5);
+            max-width: 380px;
+        }
+
+        .availability-badge {
+            margin-top: 36px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .avail-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: var(--accent-neon);
+            box-shadow: 0 0 20px var(--accent-neon);
+            animation: avail-pulse 2s infinite;
+        }
+        @keyframes avail-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.6; }
+        }
+        .availability-badge span {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.7);
+        }
+        .availability-badge strong { color: var(--accent-neon); }
+
+        .contact-bottom-strip {
+            margin-top: 50px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .contact-bottom-strip p {
+            font-size: 12px;
+            color: rgba(255,255,255,0.25);
+            letter-spacing: 1px;
+        }
+        .reach-out-cue {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: rgba(255,255,255,0.25);
+        }
+        .scan-line {
+            width: 40px;
+            height: 1px;
+            background: rgba(255,255,255,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .scan-line::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: var(--accent-neon);
+            animation: scanline 2.5s infinite;
+        }
+        @keyframes scanline { to { left: 100%; } }
+
+        /* Contact Buttons */
+        .contact-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .c-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 28px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            color: var(--primary-text);
+            text-decoration: none;
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            overflow: hidden;
+            transition: border-color 0.3s, color 0.3s;
+            backdrop-filter: blur(6px);
+        }
+        .c-btn-icon {
+            font-size: 18px;
+            transition: transform 0.3s;
+            position: relative;
+            z-index: 1;
+        }
+        .c-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-neon);
+            transform: translateX(-100%);
+            transition: transform 0.4s cubic-bezier(0.77,0,0.175,1);
+            z-index: 0;
+        }
+        .c-btn:hover::before { transform: translateX(0); }
+        .c-btn:hover { color: #000; border-color: var(--accent-neon); }
+        .c-btn:hover .c-btn-icon { transform: rotate(45deg) scale(1.2); }
+        .c-btn > span { position: relative; z-index: 1; }
+
+        .c-btn.featured {
+            grid-column: 1 / -1;
+            padding: 28px 36px;
+            font-size: 13px;
+            border-color: rgba(57,255,20,0.3);
+            background: rgba(57,255,20,0.05);
+        }
+        .c-btn.featured .btn-label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: flex-start;
+            position: relative;
+            z-index: 1;
+        }
+        .c-btn-tag {
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: var(--accent-neon);
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+            transition: color 0.3s;
+        }
+        .c-btn.featured:hover .c-btn-tag { color: #000; }
+
+        .c-divider-text {
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: rgba(255,255,255,0.2);
+            padding: 4px 0;
+        }
+
+        @media (max-width: 900px) {
+            .contact-section { flex-direction: column; gap: 50px; }
+            .contact-right { max-width: 100%; width: 100%; }
+        }
+        @media (max-width: 520px) {
+            .contact-row { grid-template-columns: 1fr; }
+            .c-btn.featured { grid-column: auto; }
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 5vw;
+            border-top: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #444;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav { padding: 20px 5vw; }
+            .nav-links { display: none; }
+            .nav-profile { display: block; }
+
+            .hero-center h1 { font-size: 18vw; }
+            .about-grid { grid-template-columns: 1fr; }
+            .about-photo-wrapper { margin: 0 auto; }
+            .profile-photo { border-left: none; border-bottom: 3px solid var(--accent-neon); }
+
+            .project-grid { grid-template-columns: 1fr; }
+            .featured-card { grid-template-columns: 1fr; padding: 30px; gap: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise-overlay"></div>
+
+    <nav id="navbar">
+        <a href="#" class="logo">AA <img src="ayanprofilepic.jpeg" alt="Ayan" class="nav-profile"></a>
+        <div class="nav-links">
+            <a href="#projects">Work</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <canvas id="three-canvas"></canvas>
+
+    <main>
+        <!-- HERO SECTION -->
+        <section id="hero">
+            <div class="hero-top-left" id="hero-tagline">KARACHI, PK — PORTFOLIO 2025</div>
+            <div class="hero-center">
+                <h1 id="hero-name-1" class="name-ayan" style="opacity:0;">AYAN</h1>
+                <h1 id="hero-name-2" class="name-atif" style="opacity:0;">ATIF</h1>
+                <p class="hero-bio typewriter-active" id="hero-bio"
+                   data-text="I started designing at 12 and never stopped. I build full e-commerce sites, craft bold graphic work, and run my own streetwear brand DRIP — all while still in school."></p>
+            </div>
+            <div class="hero-bottom">
+                <div class="scroll-indicator" id="hero-scroll-hint">
+                    <span>↓</span> SCROLL
+                </div>
+                <div id="hero-footer" data-text="DESIGNER — DEVELOPER — FOUNDER" style="opacity:0;">DESIGNER — DEVELOPER — FOUNDER</div>
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="about">
+            <span class="section-num">01</span>
+            <h2 class="section-title">ABOUT ME</h2>
+            
+            <div class="about-grid section-content">
+                <div class="about-photo-wrapper">
+                    <img src="ayanprofilepic.jpeg" alt="Ayan Atif Editorial" class="profile-photo">
+                </div>
+                <div class="about-text-content about-text">
+                    <p id="about-bio-text" class="about-bio typewriter-active"
+                       data-text="Web developer and graphic designer based in Karachi. I build functional, high-converting websites for brands and businesses. Founder of DRIP — a streetwear brand targeting Pakistan's youth culture. Currently building CIPHER, a Jarvis-like AI desktop assistant."></p>
+                    
+                    <div class="skills-container">
+                        <div class="skill-bar">
+                            <span class="skill-name">Web Development</span>
+                            <div class="skill-track"><div class="skill-fill" data-width="95%"></div></div>
+                        </div>
+                        <div class="skill-bar">
+                            <span class="skill-name">Graphic Design</span>
+                            <div class="skill-track"><div class="skill-fill" data-width="90%"></div></div>
+                        </div>
+                        <div class="skill-bar">
+                            <span class="skill-name">Logo Design</span>
+                            <div class="skill-track"><div class="skill-fill" data-width="85%"></div></div>
+                        </div>
+                        <div class="skill-bar">
+                            <span class="skill-name">Brand Identity</span>
+                            <div class="skill-track"><div class="skill-fill" data-width="88%"></div></div>
+                        </div>
+                        <div class="skill-bar">
+                            <span class="skill-name">UI/UX Design</span>
+                            <div class="skill-track"><div class="skill-fill" data-width="92%"></div></div>
+                        </div>
+                        <div class="skill-bar">
+                            <span class="skill-name">AI / Vibe Coding</span>
+                            <div class="skill-track"><div class="skill-fill" data-width="80%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WEB DESIGN SECTION -->
+        <section id="projects">
+            <span class="section-num">02</span>
+            <h2 class="section-title">WEB DESIGN</h2>
+            
+            <div class="project-grid cards-grid">
+                <!-- 1. DRIP -->
+                <div class="project-card">
+                    <div class="project-img-placeholder" style="border-top: 3px solid #FFD700; overflow:hidden; pointer-events:none; position:relative;">
+                        <div class="glare"></div>
+                        <iframe src="https://dripofficial.vercel.app" style="width:200%; height:200%; border:none; transform:scale(0.5); transform-origin:top left;" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+                        <div style="position:absolute; inset:0; z-index:2;"></div>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-name">DRIP</h3>
+                        <p class="project-desc">Bold streetwear e-commerce — Pakistan's urban fashion brand</p>
+                        <a href="https://dripofficial.vercel.app" target="_blank" class="project-link">View Project</a>
+                    </div>
+                </div>
+
+                <!-- 2. AURAVE -->
+                <div class="project-card">
+                    <div class="project-img-placeholder" style="border-top: 3px solid #FF6B00; overflow:hidden; pointer-events:none; position:relative;">
+                        <div class="glare"></div>
+                        <iframe src="https://aurave.vercel.app" style="width:200%; height:200%; border:none; transform:scale(0.5); transform-origin:top left;" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+                        <div style="position:absolute; inset:0; z-index:2;"></div>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-name">AURAVÉ</h3>
+                        <p class="project-desc">Luxury fashion e-commerce — Where Western luxury meets Pakistani streets</p>
+                        <a href="https://aurave.vercel.app" target="_blank" class="project-link">View Project</a>
+                    </div>
+                </div>
+
+                <!-- 3. ROMANZO -->
+                <div class="project-card">
+                    <div class="project-img-placeholder" style="border-top: 3px solid #8B1C1C; overflow:hidden; pointer-events:none; position:relative;">
+                        <div class="glare"></div>
+                        <iframe src="https://romanzo.vercel.app" style="width:200%; height:200%; border:none; transform:scale(0.5); transform-origin:top left;" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+                        <div style="position:absolute; inset:0; z-index:2;"></div>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-name">ROMANZO</h3>
+                        <p class="project-desc">Italian-inspired luxury menswear store with editorial aesthetic</p>
+                        <a href="https://romanzo.vercel.app" target="_blank" class="project-link">View Project</a>
+                    </div>
+                </div>
+
+                <!-- 4. LYNX -->
+                <div class="project-card">
+                    <div class="project-img-placeholder" style="border-top: 3px solid #4A90D9; overflow:hidden; pointer-events:none; position:relative;">
+                        <div class="glare"></div>
+                        <iframe src="https://lynx-ruddy.vercel.app" style="width:200%; height:200%; border:none; transform:scale(0.5); transform-origin:top left;" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+                        <div style="position:absolute; inset:0; z-index:2;"></div>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-name">LYNX</h3>
+                        <p class="project-desc">Premium tech accessories store — Where luxury meets technology</p>
+                        <a href="https://lynx-ruddy.vercel.app" target="_blank" class="project-link">View Project</a>
+                    </div>
+                </div>
+
+                <!-- 5. SAJAWAT MAHAL -->
+                <div class="project-card">
+                    <div class="project-img-placeholder" style="border-top: 3px solid #C9A84C; overflow:hidden; pointer-events:none; position:relative;">
+                        <div class="glare"></div>
+                        <iframe src="https://sajawat-mahal-vq67.vercel.app" style="width:200%; height:200%; border:none; transform:scale(0.5); transform-origin:top left;" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+                        <div style="position:absolute; inset:0; z-index:2;"></div>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-name">SAJAWAT MAHAL</h3>
+                        <p class="project-desc">Handcrafted resin art e-commerce — Unique aesthetics</p>
+                        <a href="https://sajawat-mahal-vq67.vercel.app" target="_blank" class="project-link">View Project</a>
+                    </div>
+                </div>
+
+                <!-- 6. SUBSCRIPT -->
+                <div class="project-card">
+                    <div class="project-img-placeholder" style="border-top: 3px solid #7B68EE; overflow:hidden; pointer-events:none; position:relative;">
+                        <div class="glare"></div>
+                        <iframe src="https://ayansub.lovable.app" style="width:200%; height:200%; border:none; transform:scale(0.5); transform-origin:top left;" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+                        <div style="position:absolute; inset:0; z-index:2;"></div>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-name">SUBSCRIPT</h3>
+                        <p class="project-desc">Smart subscription & finance tracker dashboard</p>
+                        <a href="https://ayansub.lovable.app" target="_blank" class="project-link">View Project</a>
+                    </div>
+                </div>
+
+                <!-- 7. FASHION WEBSITES -->
+                <div class="project-card">
+                    <div class="project-img-placeholder" style="border-top: 3px solid #E91E8C; overflow:hidden; pointer-events:none; position:relative;">
+                        <div class="glare"></div>
+                        <iframe src="https://fashion-websites.vercel.app" style="width:200%; height:200%; border:none; transform:scale(0.5); transform-origin:top left;" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+                        <div style="position:absolute; inset:0; z-index:2;"></div>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-name">FASHION WEBSITES</h3>
+                        <p class="project-desc">Curated high-fashion web experiences — editorial design collection</p>
+                        <a href="https://fashion-websites.vercel.app" target="_blank" class="project-link">View Project</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRAPHIC DESIGN SECTION -->
+        <section id="graphic">
+            <span class="section-num">03</span>
+            <h2 class="section-title">GRAPHIC DESIGN</h2>
+            <p class="section-content" style="margin-top: -40px; margin-bottom: 40px; color: #555; letter-spacing: 2px;">AUTOMOTIVE POSTER SERIES + BRAND VISUALS</p>
+            
+            <div class="horizontal-gallery section-content">
+                <div class="poster-card">
+                    <div class="poster-img" style="border-bottom: 3px solid #39FF14">
+                        <img src="ARTURA.png" alt="Artura" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="poster-title">McLaren Artura</div>
+                    <div class="poster-brand">Automotive series</div>
+                </div>
+                <div class="poster-card">
+                    <div class="poster-img" style="border-bottom: 3px solid #ff0000">
+                        <img src="ARTURA_EVO.png" alt="Artura EVO" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="poster-title">McLaren Artura EVO</div>
+                    <div class="poster-brand">Automotive series</div>
+                </div>
+                <div class="poster-card">
+                    <div class="poster-img" style="border-bottom: 3px solid #FF6B00">
+                        <img src="W1.png" alt="W1" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="poster-title">McLaren W1</div>
+                    <div class="poster-brand">Automotive series</div>
+                </div>
+                <div class="poster-card">
+                    <div class="poster-img" style="border-bottom: 3px solid #ff0000">
+                        <img src="VENENO.png" alt="Veneno" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="poster-title">Lamborghini Veneno</div>
+                    <div class="poster-brand">Automotive series</div>
+                </div>
+                <div class="poster-card">
+                    <div class="poster-img" style="border-bottom: 3px solid #888">
+                        <img src="BOLIDE.png" alt="Bolide" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="poster-title">Bugatti Bolide</div>
+                    <div class="poster-brand">Automotive series</div>
+                </div>
+                <div class="poster-card">
+                    <div class="poster-img" style="border-bottom: 3px solid #00ffff">
+                        <img src="F80.png" alt="F80" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="poster-title">Ferrari F80</div>
+                    <div class="poster-brand">Automotive series</div>
+                </div>
+                <div class="poster-card">
+                    <div class="poster-img" style="border-bottom: 3px solid #eee">
+                        <img src="AUDI_R8.png" alt="Audi R8" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="poster-title">Audi R8</div>
+                    <div class="poster-brand">Automotive series</div>
+                </div>
+                <div class="poster-card">
+                    <div class="poster-img" style="border-bottom: 3px solid #FF6B00">
+                        <img src="BMW_M5.png" alt="BMW M5" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="poster-title">BMW M5</div>
+                    <div class="poster-brand">Automotive series</div>
+                </div>
+                <div class="poster-card">
+                    <div class="poster-img" style="border-bottom: 3px solid #ff0000">
+                        <img src="RONALDO.png" alt="Ronaldo" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="poster-title">Ronaldo Tribute</div>
+                    <div class="poster-brand">Poster Design</div>
+                </div>
+                <div class="poster-card">
+                    <div class="poster-img" style="border-bottom: 3px solid #FF6B00">
+                        <img src="YAMAHA_R6.png" alt="Yamaha R6" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="poster-title">Yamaha R6</div>
+                    <div class="poster-brand">Automotive series</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOGO DESIGN SECTION -->
+        <section id="logos">
+            <span class="section-num">04</span>
+            <h2 class="section-title">LOGO DESIGN</h2>
+            
+            <div class="project-grid cards-grid" style="grid-template-columns: 1fr 1fr; align-items: stretch;">
+                <div class="project-card">
+                    <div class="project-img-placeholder" style="aspect-ratio: 1/1;">
+                        <img src="ayanlogo.png" alt="HA Monogram" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="project-info" style="text-align: center;">
+                        <h3 class="project-name">HA MONOGRAM</h3>
+                        <p class="poster-brand">Ornate Personal Branding</p>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-img-placeholder" style="aspect-ratio: 1/1;">
+                        <img src="javed.jpeg" alt="Javed Siyal Logo" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="project-info" style="text-align: center;">
+                        <h3 class="project-name">JAVED SIYAL GOAT FARM</h3>
+                        <p class="poster-brand">Circular Badge Logo</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- THE WEBCADE SECTION -->
+        <section id="webcade">
+            <span class="section-num">05</span>
+            <h2 class="section-title">THE WEBCADE</h2>
+            
+            <div class="featured-card section-content">
+                <div class="featured-content">
+                    <h3>THE WEBCADE</h3>
+                    <p style="color: #888; font-size: 18px;">
+                        A full browser arcade with Snake, Tetris, Flappy Bird, Asteroids, and more. 
+                        Built in vanilla JS with score tracking and mobile support.
+                    </p>
+                    <div class="tags">
+                        <span class="tag">Game Dev</span>
+                        <span class="tag">Vanilla JS</span>
+                        <span class="tag">Canvas API</span>
+                    </div>
+                    <a href="https://arcade-websites.vercel.app" target="_blank" class="project-link" style="margin-top: 30px;">Launch Arcade</a>
+                </div>
+                <div class="featured-visual" style="position: relative; height: 300px; overflow: hidden;">
+                     <img src="webcadelp.PNG" alt="Webcade" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.5;">
+                     <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 6vw; color: var(--accent-neon); filter: blur(2px); animation: pulse 2s infinite alternate;">RETRO</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CIPHER SECTION -->
+        <section id="cipher">
+            <span class="section-num">06</span>
+            <h2 class="section-title">CIPHER</h2>
+            
+            <div class="featured-card section-content" style="position: relative; overflow: hidden;">
+                <div class="cipher-orb"></div>
+                <div class="featured-content" style="position: relative; z-index: 2;">
+                    <h3>CIPHER</h3>
+                    <p id="cipher-desc" class="typewriter-active" style="color: #888; font-size: 18px;"
+                       data-text="A Jarvis-like AI desktop assistant for Windows. Built with Electron.js, Python, and the Groq API. Features voice activation, vision mode, British neural voice (Sonia), and a full glassmorphism UI."></p>
+                    <div style="color: var(--accent-neon); font-size: 12px; margin: 20px 0;">[ IN DEVELOPMENT ]</div>
+                    <div class="tags">
+                        <span class="tag">Electron.js</span>
+                        <span class="tag">Python</span>
+                        <span class="tag">Groq API</span>
+                        <span class="tag">AI</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DRIP BRAND SECTION -->
+        <section id="drip">
+            <span class="section-num">07</span>
+            <h2 class="section-title">DRIP</h2>
+            <div class="section-content">
+                <div style="font-size: 3vw; color: var(--accent-neon); letter-spacing: 10px; font-family: var(--font-display);">OWN THE DRIP</div>
+                
+                <div style="max-width: 600px; margin-top: 40px;">
+                    <p style="font-size: 20px; color: #888; margin-bottom: 30px;">
+                        Founded and led by Ayan Atif. DRIP is a bold, minimal streetwear brand 
+                        targeting 14–28 year olds in Pakistan. Inspired by sneaker culture and 
+                        street fashion.
+                    </p>
+                    <div style="letter-spacing: 5px; color: white; margin-bottom: 40px;">HOODIES — TEES — CAPS — JOGGERS</div>
+                    <a href="https://dripofficial.vercel.app" target="_blank" class="project-link" style="border-color: var(--accent-neon); color: var(--accent-neon);">SHOP NOW</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="contact-section">
+            <!-- LEFT -->
+            <div class="contact-left">
+                <div class="contact-label">Available for work</div>
+
+                <h2 class="contact-big-title">
+                    LET'S<br>
+                    BUILD<br>
+                    <span class="c-accent">GREAT.</span>
+                </h2>
+
+                <p class="contact-sub">
+                    Got a project that needs bold design, sharp code, or a brand that actually hits?
+                    I'm your guy. Let's make something people can't scroll past.
+                </p>
+
+                <div class="availability-badge">
+                    <div class="avail-dot"></div>
+                    <span>Currently <strong>open</strong> for new projects</span>
+                </div>
+
+                <div class="contact-bottom-strip">
+                    <p>© 2025 — Ayan Atif &nbsp;|&nbsp; Karachi, PK</p>
+                    <div class="reach-out-cue">
+                        <div class="scan-line"></div>
+                        REACH OUT
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="contact-right">
+                <div class="contact-row">
+                    <a class="c-btn featured" href="mailto:ayanatif418@gmail.com">
+                        <div class="btn-label">
+                            <span class="c-btn-tag">Best way to reach me</span>
+                            <span>EMAIL ME</span>
+                        </div>
+                        <span class="c-btn-icon">↗</span>
+                    </a>
+                </div>
+
+                <div class="c-divider-text">&mdash; or connect via &mdash;</div>
+
+                <div class="contact-row">
+                    <a class="c-btn" href="https://wa.me/923352723423" target="_blank">
+                        <span>WhatsApp</span>
+                        <span class="c-btn-icon">↗</span>
+                    </a>
+                    <a class="c-btn" href="https://www.instagram.com/ayan.atif418" target="_blank">
+                        <span>Instagram</span>
+                        <span class="c-btn-icon">↗</span>
+                    </a>
+                    <a class="c-btn" href="https://github.com/ayanatif418" target="_blank">
+                        <span>GitHub</span>
+                        <span class="c-btn-icon">↗</span>
+                    </a>
+                    <a class="c-btn" href="https://www.behance.net/ayanatif" target="_blank">
+                        <span>Behance</span>
+                        <span class="c-btn-icon">↗</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div>AYAN ATIF © 2025</div>
+        <div>KARACHI, PAKISTAN</div>
+        <div>DESIGNED & BUILT WITH PASSION</div>
+    </footer>
+
+    <script>
+        // --- 1. THREE.JS BOOSTER ---
+        const canvas = document.getElementById('three-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+
+        // Particle Field
+        const particleCount = window.innerWidth < 768 ? 800 : 2000;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        for (let i = 0; i < particleCount * 3; i++) {
+          positions[i] = (Math.random() - 0.5) * 20;
+        }
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        const material = new THREE.PointsMaterial({
+          color: 0xffffff,
+          size: 0.02,
+          transparent: true,
+          opacity: 0.8
+        });
+
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+
+        // Camera Scroll Behavior
+        gsap.to(camera.position, {
+          z: -2,
+          scrollTrigger: {
+            trigger: "#hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: 1.5
+          }
+        });
+
+        // Mouse Parallax on Particles
+        document.addEventListener('mousemove', (e) => {
+          const x = (e.clientX / window.innerWidth - 0.5) * 0.3;
+          const y = (e.clientY / window.innerHeight - 0.5) * 0.3;
+          gsap.to(scene.rotation, {
+            x: -y,
+            y: x,
+            duration: 1,
+            ease: "power2.out"
+          });
+        });
+
+        function renderScene() {
+          requestAnimationFrame(renderScene);
+          particles.rotation.y += 0.0003;
+          renderer.render(scene, camera);
+        }
+        renderScene();
+
+        // --- 2. SMOOTH SCROLL INERTIA ---
+        let currentY = 0;
+        let targetY = 0;
+        if(window.innerWidth > 768) {
+            window.addEventListener('wheel', (e) => {
+              targetY += e.deltaY * 0.8;
+              targetY = Math.max(0, Math.min(targetY, document.body.scrollHeight - window.innerHeight));
+              e.preventDefault();
+            }, { passive: false });
+
+            function smoothScroll() {
+              currentY += (targetY - currentY) * 0.1;
+              window.scrollTo(0, currentY);
+              requestAnimationFrame(smoothScroll);
+            }
+            smoothScroll();
+        }
+
+        // --- 3. GLITCH TYPEWRITER ENGINE ---
+        const GLITCH_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*!?<>[]{}|~';
+        const isMobile = window.innerWidth < 768;
+
+        function getRandomChar() {
+            return GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
+        }
+
+        function glitchReveal(element, options = {}) {
+            const {
+                duration = 1200,
+                delay = 0,
+                scrambleCycles = isMobile ? 4 : 8,
+                color = '#ffffff',
+            } = options;
+
+            const originalText = element.getAttribute('data-text') || element.textContent;
+            element.setAttribute('data-text', originalText);
+            const chars = originalText.split('');
+            const charDelay = duration / chars.length;
+
+            element.innerHTML = chars.map((char) => {
+                if (char === ' ') return '<span>&nbsp;</span>';
+                return `<span class="glitch-char" style="color:var(--accent-neon)">${getRandomChar()}</span>`;
+            }).join('');
+
+            const spans = element.querySelectorAll('.glitch-char');
+            let si = 0;
+            chars.forEach((targetChar, index) => {
+                if (targetChar === ' ') return;
+                const span = spans[si++];
+                setTimeout(() => {
+                    let cycles = 0;
+                    const iv = setInterval(() => {
+                        if (cycles < scrambleCycles) {
+                            span.textContent = getRandomChar();
+                            span.style.color = 'var(--accent-neon)';
+                            cycles++;
+                        } else {
+                            clearInterval(iv);
+                            span.textContent = targetChar;
+                            span.style.color = color;
+                        }
+                    }, 40);
+                }, delay + index * charDelay * 0.6);
+            });
+        }
+
+        function glitchTypewriter(element, options = {}) {
+            const { speed = 80, delay = 0 } = options;
+            const originalText = element.getAttribute('data-text') || element.textContent;
+            element.setAttribute('data-text', originalText);
+            element.textContent = '';
+            element.classList.add('typewriter-active');
+
+            const words = originalText.split(' ');
+            let wordIndex = 0;
+
+            setTimeout(() => {
+                const interval = setInterval(() => {
+                    if (wordIndex >= words.length) {
+                        clearInterval(interval);
+                        element.classList.remove('typewriter-active');
+                        return;
+                    }
+                    const word = words[wordIndex];
+                    const span = document.createElement('span');
+                    span.textContent = word + ' ';
+                    span.style.color = 'var(--accent-neon)';
+                    element.appendChild(span);
+
+                    let cycles = 0;
+                    const scramble = setInterval(() => {
+                        if (cycles < (isMobile ? 3 : 5)) {
+                            span.textContent = Array.from({length: word.length}, () => getRandomChar()).join('') + ' ';
+                            cycles++;
+                        } else {
+                            clearInterval(scramble);
+                            span.textContent = word + ' ';
+                            span.style.color = '';
+                        }
+                    }, 40);
+                    wordIndex++;
+                }, speed);
+            }, delay);
+        }
+
+        // --- 4. GSAP ANIMATIONS ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Glitch Reveal (replaces old GSAP timeline)
+        setTimeout(() => {
+            document.getElementById('hero-name-1').style.opacity = '1';
+            glitchReveal(document.getElementById('hero-name-1'), { duration: 1000, delay: 0, scrambleCycles: isMobile ? 4 : 10, color: '#ffffff' });
+        }, 800);
+        setTimeout(() => {
+            document.getElementById('hero-name-2').style.opacity = '1';
+            glitchReveal(document.getElementById('hero-name-2'), { duration: 1000, delay: 0, scrambleCycles: isMobile ? 4 : 10, color: '#39FF14' });
+        }, 1400);
+        setTimeout(() => {
+            const footer = document.getElementById('hero-footer');
+            footer.style.opacity = '1';
+            glitchReveal(footer, { duration: 1200, delay: 0, scrambleCycles: 6, color: '#888888' });
+        }, 2600);
+        setTimeout(() => {
+            glitchTypewriter(document.getElementById('hero-bio'), { speed: 60, delay: 0 });
+        }, 3200);
+
+        // Other hero elements fade in
+        gsap.from('#hero-scroll-hint', { opacity: 0, duration: 0.6, delay: 1.2 });
+        gsap.from('nav', { opacity: 0, y: -30, duration: 1, delay: 0.3, ease: 'power3.out' });
+
+        // Section Title Character Reveal
+        function splitAndAnimate(selector) {
+          const el = document.querySelector(selector);
+          if(!el) return;
+          const text = el.textContent;
+          el.innerHTML = text.split('').map(char => 
+            `<span class="char">${char === ' ' ? '&nbsp;' : char}</span>`
+          ).join('');
+
+          ScrollTrigger.create({
+            trigger: el,
+            start: "top 80%",
+            onEnter: () => {
+              gsap.to(el.querySelectorAll('.char'), {
+                opacity: 1,
+                y: 0,
+                duration: 0.6,
+                stagger: 0.04,
+                ease: "power3.out"
+              });
+            }
+          });
+        }
+        // Cipher title uses glitch, not split reveal — exclude it
+        ['#about .section-title', '#projects .section-title', '#graphic .section-title', '#drip .section-title', '#contact .section-title', '#logos .section-title', '#webcade .section-title'].forEach(splitAndAnimate);
+
+        // Section Content Fade Up
+        gsap.utils.toArray('.section-content').forEach(el => {
+          gsap.from(el, {
+            opacity: 0,
+            y: 60,
+            duration: 1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 85%"
+            }
+          });
+        });
+
+        // project cards stagger entry
+        gsap.utils.toArray('.cards-grid').forEach(grid => {
+          const cards = grid.querySelectorAll('.project-card');
+          gsap.from(cards, {
+            opacity: 0,
+            y: 80,
+            duration: 0.8,
+            stagger: 0.15,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: grid,
+              start: "top 75%"
+            }
+          });
+        });
+
+        // About Section specific
+        gsap.from('#about .profile-photo', {
+          opacity: 0,
+          x: -80,
+          duration: 1.2,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: '#about',
+            start: "top 70%"
+          }
+        });
+        gsap.from('#about .about-text', {
+          opacity: 0,
+          x: 80,
+          duration: 1.2,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: '#about',
+            start: "top 70%"
+          }
+        });
+
+        // Skill Bars Animated Fill
+        document.querySelectorAll('.skill-bar').forEach(bar => {
+          const fill = bar.querySelector('.skill-fill');
+          const targetWidth = fill.getAttribute('data-width');
+          gsap.fromTo(fill, { width: '0%' }, {
+            width: targetWidth,
+            duration: 1.2,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: bar,
+              start: "top 85%"
+            }
+          });
+        });
+
+        // About Bio — Glitch Typewriter on scroll
+        ScrollTrigger.create({
+            trigger: '#about',
+            start: 'top 65%',
+            once: true,
+            onEnter: () => {
+                const aboutBio = document.getElementById('about-bio-text');
+                glitchTypewriter(aboutBio, { speed: 55, delay: 400 });
+            }
+        });
+
+        // Cipher — Glitch reveal title + typewriter desc on scroll
+        ScrollTrigger.create({
+            trigger: '#cipher',
+            start: 'top 70%',
+            once: true,
+            onEnter: () => {
+                const cipherTitle = document.querySelector('#cipher .section-title');
+                if(cipherTitle) {
+                    // Remove the split chars (splitAndAnimate was skipped for cipher)
+                    // Apply glitch reveal directly
+                    glitchReveal(cipherTitle, { duration: 800, delay: 200, scrambleCycles: 12, color: '#ffffff' });
+                }
+                const cipherDesc = document.getElementById('cipher-desc');
+                glitchTypewriter(cipherDesc, { speed: 45, delay: 600 });
+            }
+        });
+
+        // Nav Scroll Effect
+        ScrollTrigger.create({
+            trigger: "#hero",
+            start: "bottom top",
+            onEnter: () => document.getElementById('navbar').classList.add('scrolled'),
+            onLeaveBack: () => document.getElementById('navbar').classList.remove('scrolled'),
+        });
+
+        // --- 4. 3D TILT HOVER & CURSOR ---
+        if(!('ontouchstart' in window)) {
+            // Project Card Tilt
+            document.querySelectorAll('.project-card').forEach(card => {
+              card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -12;
+                const rotateY = ((x - centerX) / centerX) * 12;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+                card.style.boxShadow = `0 20px 60px rgba(57, 255, 20, 0.15)`;
+                
+                card.style.setProperty('--x', x + 'px');
+                card.style.setProperty('--y', y + 'px');
+              });
+
+              card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+                card.style.boxShadow = 'none';
+                card.style.transition = 'transform 0.5s ease, box-shadow 0.5s ease';
+              });
+            });
+
+            // Custom Cursor
+            const cursorOuter = document.createElement('div');
+            const cursorInner = document.createElement('div');
+
+            cursorOuter.style.cssText = `position: fixed; width: 32px; height: 32px; border: 1px solid rgba(255,255,255,0.4); border-radius: 50%; pointer-events: none; z-index: 9999; transition: transform 0.1s ease;`;
+            cursorInner.style.cssText = `position: fixed; width: 6px; height: 6px; background: #39FF14; border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%);`;
+
+            document.body.appendChild(cursorOuter);
+            document.body.appendChild(cursorInner);
+
+            let mX = 0, mY = 0, oX = 0, oY = 0;
+
+            document.addEventListener('mousemove', (e) => {
+              mX = e.clientX;
+              mY = e.clientY;
+              cursorInner.style.left = mX + 'px';
+              cursorInner.style.top = mY + 'px';
+            });
+
+            function animateCursor() {
+              oX += (mX - oX) * 0.12;
+              oY += (mY - oY) * 0.12;
+              cursorOuter.style.left = (oX - 16) + 'px';
+              cursorOuter.style.top = (oY - 16) + 'px';
+              requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+
+            document.querySelectorAll('a, button, .project-card').forEach(el => {
+              el.addEventListener('mouseenter', () => {
+                cursorOuter.style.transform = 'scale(2)';
+                cursorOuter.style.borderColor = '#39FF14';
+              });
+              el.addEventListener('mouseleave', () => {
+                cursorOuter.style.transform = 'scale(1)';
+                cursorOuter.style.borderColor = 'rgba(255,255,255,0.4)';
+              });
+            });
+        }
+    </script>
+</body>
+</html>
